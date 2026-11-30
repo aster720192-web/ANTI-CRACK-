@@ -1681,6 +1681,9 @@ function wall.OnCheckedChangeListener()
   if wall.checked then
     antiC4droid()
     HexPatches.MemoryPatch("libunity.so", 0x55655CC, "h1F 20 03 D5 E0 03 13 AA", 32)
+  else
+    HexPatches.MemoryPatch("libunity.so", 0x55655CC, "h80 00 00 36")
+  
     idkcstmToast("Wallhack Activated")
   end
 end
@@ -1707,6 +1710,8 @@ function redhack.OnCheckedChangeListener()
   if redhack.checked then
     antiC4droid()
     HexPatches.MemoryPatch("libunity.so", 0xA0B6018, "h20 00 80 D2 C0 03 5F D6"); -- wallhack red
+  else
+    HexPatches.MemoryPatch("libunity.so", 0xA0B6018, "h00 00 80 D2 C0 03 5F D6")
     idkcstmToast("WALLHACK RED ACTIVE!!")
   end
 end
