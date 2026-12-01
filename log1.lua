@@ -85,7 +85,6 @@ import "java.util.Locale"
 import "layout"
 import "floating"
 import "icon"
-import "watermarkz"
 
 import "android.widget.Toast"
 import "android.view.WindowManager"
@@ -93,7 +92,7 @@ import "android.view.Gravity"
 import "android.view.MotionEvent"
 
 function syncAnnouncement()
-  local url = "https://pastehub-pkkf.onrender.com/raw/SPCTAr6K"
+  local url = "https://pastehub-jnd7.onrender.com/raw/SPCTAr6K"
   Http.get(url, nil, "utf-8", nil, function(code, body)
     if code == 200 then
       local status, data = pcall(function() return cjson.decode(body) end)
@@ -625,29 +624,7 @@ function antiC4droid()
   end
 end
 
-start.onClick = function()
-    -- Add the menu view
-  wm.addView(win_icon, p_icon)
-  isMenuOpen = false
-  showToast("Started")
-  -- Launch CODM
-  local pm = activity.getPackageManager()
-  local intent = pm.getLaunchIntentForPackage("com.garena.game.codm")
 
-  if intent then
-    activity.startActivity(intent)
-    idkcstmToast("Launching CODM...")
-
-    -- Run CODM detector after 3 seconds
-    task(3000, function()
-      startCODMDetector()
-    end)
-
-   else
-    idkcstmToast("CODM not installed")
-  end
-
-end
 -- SAVE CONFIG FUNCTION 
 -- =========================================================
 -- KAZE CONFIG
@@ -1213,6 +1190,57 @@ ipad_seekbar.setOnSeekBarChangeListener{
 
   end
 }
+
+if start then
+  start.onClick = function()
+    -- 1. Ilagay agad ang floating icon bago ang kahit anong proseso
+    pcall(function()
+      if wm and win_icon and p_icon then
+        wm.addView(win_icon, p_icon)
+      end
+    end)
+
+    isMenuOpen = false
+    if setLiveUIState then setLiveUIState("running") end
+    if showToast then showToast("Started") end
+
+    -- 2. Launch CODM
+    local pm = activity.getPackageManager()
+    local intent = pm.getLaunchIntentForPackage("com.garena.game.codm")
+
+    if intent then
+      activity.startActivity(intent)
+      if idkcstmToast then idkcstmToast("Launching CODM...") end
+
+      task(3000, function()
+        if startCODMDetector then startCODMDetector() end
+      end)
+    else
+      if idkcstmToast then idkcstmToast("CODM not installed") end
+      if setLiveUIState then setLiveUIState("ready") end
+    end
+  end
+end
+
+if stop then
+  stop.onClick = function()
+    if setLiveUIState then setLiveUIState("stopped") end
+    pcall(function() wm.removeView(win_menu) end)
+    pcall(function() wm.removeView(win_icon) end)
+    isMenuOpen = false
+    os.exit()
+  end
+end
+
+if killgame then
+  killgame.onClick = function()
+    if setLiveUIState then setLiveUIState("stopped") end
+    pcall(function() wm.removeView(win_menu) end)
+    pcall(function() wm.removeView(win_icon) end)
+    isMenuOpen = false
+    os.exit()
+  end
+end
 
 -- =========================================================
 -- CONFIG BUTTON CLICK ANIMATION
@@ -2069,8 +2097,6 @@ bgBtn.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM)
 
 if killgame then killgame.setBackground(bgBtn) end
 
-if stop then stop.onClick = function() pcall(function() wm.removeView(win_menu) end); pcall(function() wm.removeView(win_icon) end); isMenuOpen = false; os.exit() end end
-if killgame then killgame.onClick = function() pcall(function() wm.removeView(win_menu) end); pcall(function() wm.removeView(win_icon) end); isMenuOpen = false; os.exit() end end
 
 import "video"
 require "memory"
